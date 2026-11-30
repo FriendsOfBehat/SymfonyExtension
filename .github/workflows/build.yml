@@ -13,24 +13,32 @@ on:
 
 jobs:
     test:
-        name: PHP ${{ matrix.php-version }} + Symfony ${{ matrix.symfony-version }}
+        name: ${{ matrix.name }}
         runs-on: ubuntu-22.04
         strategy:
             fail-fast: false
             matrix:
-                php-version:
-                    - '8.3'
-                    - '8.4'
-                    - '8.5'
-                symfony-version:
-                    - '7.4.*'
-                    - '8.1.*'
-                    - '8.2.*'
-                exclude:
-                    - php-version: '8.3'
+                include:
+                    - name: 'Lowest dependencies (PHP 8.3)'
+                      php-version: '8.3'
+                      composer-flags: '--prefer-lowest --prefer-stable'
+                    - name: 'Symfony 7.4 + Behat 3 (PHP 8.3)'
+                      php-version: '8.3'
+                      symfony-version: '7.4.*'
+                      behat-version: '^3.31'
+                    - name: 'Symfony 7.4 + Behat 4 (PHP 8.3)'
+                      php-version: '8.3'
+                      symfony-version: '7.4.*'
+                      behat-version: '^4.0'
+                    - name: 'Symfony 8.1 (PHP 8.4)'
+                      php-version: '8.4'
                       symfony-version: '8.1.*'
-                    - php-version: '8.3'
+                    - name: 'Symfony 8.2 (PHP 8.4)'
+                      php-version: '8.4'
                       symfony-version: '8.2.*'
+                    - name: 'Symfony dev (PHP 8.5)'
+                      php-version: '8.5'
+                      minimum-stability: 'dev'
         steps:
             - name: Checkout
               uses: actions/checkout@v3
@@ -45,7 +53,13 @@ jobs:
 
             - name: Install dependencies
               run: |
-                  composer update --prefer-dist --no-progress
+                  if [ -n "${{ matrix.minimum-stability }}" ]; then
+                      composer config minimum-stability "${{ matrix.minimum-stability }}"
+                  fi
+                  if [ -n "${{ matrix.behat-version }}" ]; then
+                      composer require --no-update "behat/behat:${{ matrix.behat-version }}"
+                  fi
+                  composer update --prefer-dist --no-progress ${{ matrix.composer-flags }}
               env:
                   SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
 
