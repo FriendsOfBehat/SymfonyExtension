@@ -14,7 +14,7 @@ on:
 jobs:
     test:
         name: ${{ matrix.name }} (PHP ${{ matrix.php-version }})
-        runs-on: ubuntu-22.04
+        runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
@@ -37,13 +37,14 @@ jobs:
                       minimum-stability: 'dev'
         steps:
             - name: Checkout
-              uses: actions/checkout@v3
+              uses: actions/checkout@v7
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
                   coverage: none
-                  ini-values: "memory_limit=-1, zend.assertions=1"
+                  ini-values: "memory_limit=-1"
+                  ini-file: development
                   php-version: ${{ matrix.php-version }}
                   tools: composer:v2, flex
 
@@ -55,7 +56,7 @@ jobs:
                   if [ -n "${{ matrix.behat-version }}" ]; then
                       composer require --no-update "behat/behat:${{ matrix.behat-version }}"
                   fi
-                  composer update --prefer-dist --no-progress ${{ matrix.composer-flags }}
+                  composer update --no-progress ${{ matrix.composer-flags }}
               env:
                   SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
 
@@ -64,10 +65,10 @@ jobs:
 
     psalm:
         name: Run Psalm
-        runs-on: ubuntu-22.04
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v3
+              uses: actions/checkout@v7
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
@@ -75,42 +76,38 @@ jobs:
                   coverage: none
                   ini-values: "memory_limit=-1, zend.assertions=1"
                   php-version: 8.3
-                  tools: composer:v2, flex
+                  tools: composer:v2
 
             - name: Install dependencies
               run: |
-                  composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-                  composer install --prefer-dist --no-progress --no-plugins
+                  composer install --no-progress --no-plugins
 
             - name: Run Psalm
               run: vendor/bin/psalm src --no-progress
 
     validate-composer:
         name: Validate composer.json
-        runs-on: ubuntu-22.04
-        continue-on-error: false
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v3
+              uses: actions/checkout@v7
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
                   coverage: none
-                  ini-values: "memory_limit=-1, zend.assertions=1"
                   php-version: 8.3
-                  tools: composer:v2, flex
+                  tools: composer:v2
 
             - name: Validate composer.json
               run: composer validate --strict
 
     coding-standards:
         name: Validate Coding Standards
-        runs-on: ubuntu-22.04
-        continue-on-error: false
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v3
+              uses: actions/checkout@v7
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
@@ -118,12 +115,12 @@ jobs:
                   coverage: none
                   ini-values: "memory_limit=-1, zend.assertions=1"
                   php-version: 8.3
-                  tools: composer:v2, flex
+                  tools: composer:v2
 
             - name: Install dependencies
               run: |
                   composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-                  composer install --prefer-dist --no-progress
+                  composer install --no-progress
 
             - name: Run coding standard
               run: vendor/bin/ecs check --ansi --no-progress-bar src tests
