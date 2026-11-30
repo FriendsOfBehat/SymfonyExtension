@@ -34,9 +34,10 @@ Feature: Mink context integration
         use Behat\Mink\Mink;
         use Behat\Mink\Session;
         use Behat\MinkExtension\Context\MinkContext;
+        use Behat\Step\Then;
 
         final class SomeContext extends MinkContext implements Context {
-            /** @Then I should have Mink injected */
+            #[Then('I should have Mink injected')]
             public function shouldHaveMinkInjected(): void
             {
                 assert($this->getMink() instanceof Mink);

@@ -48,7 +48,7 @@ Feature: instantiation of a context initializer
                 $context->makeItPass(true);
             }
 
-            public static function getSubscribedEvents()
+            public static function getSubscribedEvents(): array
             {
                 return [];
             }
@@ -67,6 +67,7 @@ Feature: instantiation of a context initializer
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $shouldPass = false;
@@ -76,7 +77,7 @@ Feature: instantiation of a context initializer
                 $this->shouldPass = $shouldPass;
             }
 
-            /** @Then it should pass */
+            #[Then('it should pass')]
             public function itShouldPass(): void
             {
                 $actualInitializersCount = CustomContextInitializer::$counter;

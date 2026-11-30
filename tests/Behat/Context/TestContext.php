@@ -245,13 +245,8 @@ YML
     public function thereIsFile($file, $content): string
     {
         $path = self::$workingDir . '/' . $file;
-        $content = (string) $content;
 
-        if (str_ends_with($file, '.php')) {
-            $content = $this->replaceAnnotationsWithAttributes($content);
-        }
-
-        self::$filesystem->dumpFile($path, $content);
+        self::$filesystem->dumpFile($path, (string) $content);
 
         return $path;
     }
@@ -370,22 +365,6 @@ YML
         if (null === $this->process) {
             throw new \BadMethodCallException('Behat proccess cannot be found. Did you run it before making assertions?');
         }
-    }
-
-    private function replaceAnnotationsWithAttributes(string $code): string
-    {
-        return (string) preg_replace_callback(
-            '/^( *)\/\*\*\s*@(Given|When|Then|BeforeScenario|AfterScenario|BeforeFeature|AfterFeature)(?:\s+(.+?))?\s*\*\/$/m',
-            static function (array $m): string {
-                $indent = $m[1];
-                $name = $m[2];
-                $arg = isset($m[3]) && $m[3] !== '' ? "('" . str_replace("'", "\\'", $m[3]) . "')" : '';
-                $ns = in_array($name, ['Given', 'When', 'Then'], true) ? 'Step' : 'Hook';
-
-                return "{$indent}#[\\Behat\\{$ns}\\{$name}{$arg}]";
-            },
-            $code,
-        );
     }
 
     private static function findPhpBinary(): string

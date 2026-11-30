@@ -40,6 +40,7 @@ Feature: Switching Mink sessions
 
         use Behat\Behat\Context\Context;
         use Behat\Mink\Session;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $session;
@@ -49,7 +50,7 @@ Feature: Switching Mink sessions
                 $this->session = $session;
             }
 
-            /** @Then I should use Mink session with :driver as a driver*/
+            #[Then('I should use Mink session with :driver as a driver')]
             public function shouldUseDriver(string $driverClass): void
             {
                 assert($this->session->getDriver() instanceof $driverClass);

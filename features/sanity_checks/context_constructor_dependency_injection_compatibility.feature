@@ -38,6 +38,7 @@ Feature: Context constructor dependency injection compatibility
 
         use App\Foo;
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             public function __construct(Foo $foo)
@@ -45,7 +46,7 @@ Feature: Context constructor dependency injection compatibility
                 $this->foo = $foo;
             }
 
-            /** @Then it should pass */
+            #[Then('it should pass')]
             public function itShouldPass(): void
             {
                 assert($this->foo instanceof Foo);

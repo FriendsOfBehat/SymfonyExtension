@@ -23,13 +23,14 @@ Feature: Injecting parameters into context
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $parameter;
 
             public function __construct(?string $parameter = null) { $this->parameter = $parameter; }
 
-            /** @Then the passed parameter should be :expected */
+            #[Then('the passed parameter should be :expected')]
             public function parameterShouldBe(string $expected): void { assert($this->parameter === $expected); }
         }
         """

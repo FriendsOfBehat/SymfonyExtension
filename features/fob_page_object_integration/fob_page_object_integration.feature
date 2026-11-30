@@ -32,6 +32,8 @@ Feature: FriendsOfBehat/PageObjectExtension integration
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
+        use Behat\Step\When;
 
         final class SomeContext implements Context {
             private $homepage;
@@ -41,13 +43,13 @@ Feature: FriendsOfBehat/PageObjectExtension integration
                 $this->homepage = $homepage;
             }
 
-            /** @When I visit the homepage */
+            #[When('I visit the homepage')]
             public function visitPage(): void
             {
                 $this->homepage->open();
             }
 
-            /** @Then I should see :content on the page */
+            #[Then('I should see :content on the page')]
             public function shouldSeeContentOnPage(string $content): void
             {
                 assert(false !== strpos($this->homepage->getContent(), $content));

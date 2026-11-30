@@ -17,6 +17,7 @@ Feature: Configuring application kernel
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
         use Symfony\Component\HttpKernel\KernelInterface;
 
         final class SomeContext implements Context {
@@ -24,10 +25,10 @@ Feature: Configuring application kernel
 
             public function __construct(KernelInterface $kernel) { $this->kernel = $kernel; }
 
-            /** @Then the application kernel should have environment :environment */
+            #[Then('the application kernel should have environment :environment')]
             public function kernelEnvironmentShouldBe(string $environment): void { assert($this->kernel->getEnvironment() === $environment); }
 
-            /** @Then the application kernel should have debug :state*/
+            #[Then('the application kernel should have debug :state')]
             public function kernelDebugShouldBe(string $state): void
             {
                 $map = ['enabled' => true, 'disabled' => false];
@@ -37,7 +38,7 @@ Feature: Configuring application kernel
                 assert($this->kernel->isDebug() === $map[$state]);
             }
 
-            /** @Then the server and environment variable :variable is :value */
+            #[Then('the server and environment variable :variable is :value')]
             public function environmentVariableIs(string $variable, string $value): void
             {
                 assert($_SERVER[$variable] === $value);

@@ -37,6 +37,8 @@ Feature: Mink service integration
 
         use Behat\Behat\Context\Context;
         use Behat\Mink\Mink;
+        use Behat\Step\Then;
+        use Behat\Step\When;
         use Psr\Container\ContainerInterface;
 
         final class SomeContext implements Context {
@@ -47,13 +49,13 @@ Feature: Mink service integration
                 $this->mink = $mink;
             }
 
-            /** @When I visit the page :page */
+            #[When('I visit the page :page')]
             public function visitPage(string $page): void
             {
                 $this->mink->getSession()->visit($page);
             }
 
-            /** @Then I should see :content on the page */
+            #[Then('I should see :content on the page')]
             public function shouldSeeContentOnPage(string $content): void
             {
                 assert(false !== strpos($this->mink->getSession()->getPage()->getContent(), $content));

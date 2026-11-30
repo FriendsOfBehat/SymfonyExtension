@@ -23,9 +23,10 @@ Feature: Using context by its service ID
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
-            /** @Then it should pass */
+            #[Then('it should pass')]
             public function shouldPass(): void
             {
             }

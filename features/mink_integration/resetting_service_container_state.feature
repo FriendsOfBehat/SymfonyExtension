@@ -35,6 +35,9 @@ Feature: Resetting the driver's service container in the right places
         use App\Counter;
         use Behat\Behat\Context\Context;
         use Behat\Mink\Mink;
+        use Behat\Step\Given;
+        use Behat\Step\Then;
+        use Behat\Step\When;
         use Symfony\Component\DependencyInjection\ContainerInterface;
 
         final class SomeContext implements Context {
@@ -47,31 +50,31 @@ Feature: Resetting the driver's service container in the right places
                 $this->driverContainer = $driverContainer;
             }
 
-            /** @Given the counter service is zeroed */
+            #[Given('the counter service is zeroed')]
             public function counterServiceIsZeroed(): void
             {
                 assert(0 === $this->getCounterService()->get());
             }
 
-            /** @When I visit the page :page */
+            #[When('I visit the page :page')]
             public function visitPage(string $page): void
             {
                 $this->mink->getSession()->visit($page);
             }
 
-            /** @When I increment the counter */
+            #[When('I increment the counter')]
             public function incrementCounter(): void
             {
                 $this->getCounterService()->increase();
             }
 
-            /** @Then the counter service should return :number */
+            #[Then('the counter service should return :number')]
             public function counterServiceShouldReturn(int $number): void
             {
                 assert($number === $this->getCounterService()->get());
             }
 
-            /** @Then I should see :content on the page */
+            #[Then('I should see :content on the page')]
             public function shouldSeeContentOnPage(string $content): void
             {
                 assert(false !== strpos($this->mink->getSession()->getPage()->getContent(), $content));

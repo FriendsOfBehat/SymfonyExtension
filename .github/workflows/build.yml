@@ -13,24 +13,28 @@ on:
 
 jobs:
     test:
-        name: PHP ${{ matrix.php-version }} + Symfony ${{ matrix.symfony-version }}
+        name: ${{ matrix.name }} (PHP ${{ matrix.php-version }})
         runs-on: ubuntu-22.04
         strategy:
             fail-fast: false
             matrix:
-                php-version:
-                    - '8.3'
-                    - '8.4'
-                    - '8.5'
-                symfony-version:
-                    - '7.4.*'
-                    - '8.0.*'
-                    - '8.1.*'
-                exclude:
-                    - php-version: '8.3'
-                      symfony-version: '8.0.*'
-                    - php-version: '8.3'
-                      symfony-version: '8.1.*'
+                include:
+                    - name: 'Lowest dependencies'
+                      php-version: '8.3'
+                      composer-flags: '--prefer-lowest --prefer-stable'
+                    - name: 'Symfony 7.4 + Behat 3'
+                      php-version: '8.3'
+                      symfony-version: '7.4.*'
+                      behat-version: '^3.31'
+                    - name: 'Symfony 7.4 + Behat 4'
+                      php-version: '8.3'
+                      symfony-version: '7.4.*'
+                      behat-version: '^4.0'
+                    - name: 'Default dependencies'
+                      php-version: '8.4'
+                    - name: 'Dev dependencies'
+                      php-version: '8.5'
+                      minimum-stability: 'dev'
         steps:
             - name: Checkout
               uses: actions/checkout@v3
@@ -43,35 +47,20 @@ jobs:
                   php-version: ${{ matrix.php-version }}
                   tools: composer:v2, flex
 
-            # This works around SYMFONY_REQUIRE currently not working (https://github.com/symfony/flex/issues/946):
-            - name: Lock Symfony version
-              run: VERSION=${{ matrix.symfony-version }} .github/workflows/lock-symfony-version.sh
-
-            - name: Allow Behat 4 (dev) dependencies for Symfony 8+
-              if: startsWith(matrix.symfony-version, '8.')
-              run: |
-                  composer config minimum-stability dev
-                  composer config prefer-stable true
-
             - name: Install dependencies
               run: |
-                  composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-                  composer install --prefer-dist --no-progress --no-plugins
-              #env:
-              #    SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
+                  if [ -n "${{ matrix.minimum-stability }}" ]; then
+                      composer config minimum-stability "${{ matrix.minimum-stability }}"
+                  fi
+                  if [ -n "${{ matrix.behat-version }}" ]; then
+                      composer require --no-update "behat/behat:${{ matrix.behat-version }}"
+                  fi
+                  composer update --prefer-dist --no-progress ${{ matrix.composer-flags }}
+              env:
+                  SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
 
             - name: Run tests
-              run: |
-                  if [[ "${{ matrix.symfony-version }}" == 8.* ]]; then
-                    vendor/bin/behat -f progress --strict -vvv --no-interaction --colors \
-                      features/browserkit_integration features/configuration features/dependency_injection \
-                      features/sanity_checks/accessing_a_context_in_another_context.feature \
-                      features/sanity_checks/context_constructor_dependency_injection_compatibility.feature \
-                      features/sanity_checks/isolating_contexts.feature \
-                      features/sanity_checks/running_bare_behat_scenarios.feature
-                  else
-                    composer test
-                  fi
+              run: composer test
 
     psalm:
         name: Run Psalm
