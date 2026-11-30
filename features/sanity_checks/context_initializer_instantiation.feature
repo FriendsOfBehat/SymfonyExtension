@@ -48,7 +48,7 @@ Feature: instantiation of a context initializer
                 $context->makeItPass(true);
             }
 
-            public static function getSubscribedEvents()
+            public static function getSubscribedEvents(): array
             {
                 return [];
             }
