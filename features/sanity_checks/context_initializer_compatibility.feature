@@ -51,6 +51,7 @@ Feature: Context initializer compatibility
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $shouldPass = false;
@@ -60,7 +61,7 @@ Feature: Context initializer compatibility
                 $this->shouldPass = $shouldPass;
             }
 
-            /** @Then it should pass */
+            #[Then('it should pass')]
             public function itShouldPass(): void
             {
                 assert($this->shouldPass === true);

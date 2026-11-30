@@ -37,12 +37,14 @@ Feature: Accessing a context in another context
 
         use Behat\Behat\Context\Context;
         use Behat\Behat\Hook\Scope\BeforeScenarioScope;
+        use Behat\Hook\BeforeScenario;
+        use Behat\Step\Then;
 
         final class AnotherContext implements Context {
             /** @var SomeContext */
             private $someContext;
 
-            /** @BeforeScenario */
+            #[BeforeScenario]
             public function gatherContexts(BeforeScenarioScope $scope)
             {
                 $environment = $scope->getEnvironment();
@@ -50,7 +52,7 @@ Feature: Accessing a context in another context
                 $this->someContext = $environment->getContext('App\Tests\SomeContext');
             }
 
-            /** @Then it should pass */
+            #[Then('it should pass')]
             public function itShouldPass(): void
             {
                 $this->someContext->someMethod();

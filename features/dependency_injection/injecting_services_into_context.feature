@@ -23,13 +23,14 @@ Feature: Injecting services into context
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $service;
 
             public function __construct($service = null) { $this->service = $service; }
 
-            /** @Then the passed service should be an instance of :expected */
+            #[Then('the passed service should be an instance of :expected')]
             public function serviceShouldBe(string $expected): void
             {
                 assert(is_object($this->service));

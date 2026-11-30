@@ -25,6 +25,7 @@ Feature: Autowiring contexts
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
         use Psr\Container\ContainerInterface;
 
         final class SomeContext implements Context {
@@ -32,7 +33,7 @@ Feature: Autowiring contexts
 
             public function __construct(?ContainerInterface $container = null) { $this->container = $container; }
 
-            /** @Then the container should be passed */
+            #[Then('the container should be passed')]
             public function containerShouldBePassed(): void
             {
                 assert(is_object($this->container));
@@ -70,13 +71,14 @@ Feature: Autowiring contexts
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
 
         final class SomeContext implements Context {
             private $argument;
 
             public function __construct(?string $argument = null) { $this->argument = $argument; }
 
-            /** @Then the passed argument should be :expected */
+            #[Then('the passed argument should be :expected')]
             public function passedArgumentShouldBe(string $expected): void { assert($this->argument === $expected); }
         }
         """
@@ -108,6 +110,7 @@ Feature: Autowiring contexts
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
         use Psr\Container\ContainerInterface;
 
         final class SomeContext implements Context {
@@ -115,7 +118,7 @@ Feature: Autowiring contexts
 
             public function __construct(?ContainerInterface $container = null) { $this->container = $container; }
 
-            /** @Then the container should be passed */
+            #[Then('the container should be passed')]
             public function containerShouldBePassed(): void
             {
                 assert(is_object($this->container));
@@ -156,6 +159,7 @@ Feature: Autowiring contexts
         namespace App\Tests;
 
         use Behat\Behat\Context\Context;
+        use Behat\Step\Then;
         use Symfony\Component\BrowserKit\AbstractBrowser;
 
         final class SomeContext implements Context
@@ -164,7 +168,7 @@ Feature: Autowiring contexts
 
             public function __construct(AbstractBrowser $client) { $this->client = $client; }
 
-            /** @Then the client should be passed */
+            #[Then('the client should be passed')]
             public function clientShouldBePassed(): void
             {
                 assert(is_object($this->client));
